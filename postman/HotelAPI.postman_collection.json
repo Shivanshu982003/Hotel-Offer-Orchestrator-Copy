@@ -1,0 +1,140 @@
+{
+  "info": {
+    "name": "Hotel Offer Orchestrator",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Supplier A",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/supplierA/hotels?city=delhi"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status and response\", function () { pm.response.to.have.status(200); pm.expect(pm.response.json().length).to.eql(3); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supplier B",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/supplierB/hotels?city=delhi"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status and response\", function () { pm.response.to.have.status(200); pm.expect(pm.response.json().length).to.eql(3); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Best offers",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/hotels?city=delhi"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status and response\", function () { pm.response.to.have.status(200); const a=pm.response.json(); pm.expect(a.map(x=>x.price)).to.eql([4500,5340,5900,7500]); pm.expect(a[1].supplier).to.eql(\"Supplier B\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Price filter",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/hotels?city=delhi&minPrice=5000&maxPrice=6000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status and response\", function () { pm.response.to.have.status(200); pm.expect(pm.response.json().map(x=>x.price)).to.eql([5340,5900]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown city",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/hotels?city=unknown"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status and response\", function () { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.eql([]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid bounds",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/hotels?city=delhi&minPrice=6000&maxPrice=5000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status and response\", function () { pm.response.to.have.status(400);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status and response\", function () { pm.response.to.have.status(200); pm.expect(pm.response.json().suppliers).to.eql({\"Supplier A\":\"up\",\"Supplier B\":\"up\"}); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
